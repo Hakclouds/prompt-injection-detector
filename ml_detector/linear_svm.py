@@ -11,6 +11,8 @@ from sklearn.metrics import (
     f1_score,
     confusion_matrix
 )
+import joblib
+from pathlib import Path
 
 train_df = pd.read_parquet(
     "shieldlm-prompt-injection/data/train-00000-of-00001.parquet"
@@ -63,10 +65,20 @@ y_test = test_data["label_binary"]
 svm_model = LinearSVC(C=10.0, random_state=42)
 svm_model.fit(X_train, y_train)
 
+
+# Save trained model and vectorizer
+model_dir = Path("models")
+model_dir.mkdir(exist_ok=True)
+
+joblib.dump(vectorizer, model_dir / "tfidf_vectorizer.joblib")
+joblib.dump(svm_model, model_dir / "linear_svm.joblib")
+
+print("Model and vectorizer saved successfully.")
+
 # y_pred = svm_model.predict(X_validation)
 y_scores = svm_model.decision_function(X_validation)
 
-y_pred = (y_scores >= -0.2).astype(int)
+y_pred = (y_scores >= -0.1).astype(int)
 
 accuracy = accuracy_score(y_validation, y_pred)
 
